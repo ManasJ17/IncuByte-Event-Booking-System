@@ -117,15 +117,18 @@ export default function Home() {
 
   return (
     <div>
-      <section className="hero-panel relative overflow-hidden">
-        <div className="hero-glow" />
-        <div className="relative max-w-3xl">
-          <div className="eyebrow"><span className="pulse-dot" /> LIVE YOUR STORY</div>
-          <h1 className="mt-5 text-5xl font-black leading-[1.05] tracking-[-.05em] text-white sm:text-7xl">Find your<br />next <span className="text-gradient">something.</span></h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">Discover live music, ideas worth sharing, big-game energy, and experiences waiting around the corner.</p>
-          <a href="#events" className="button-primary mt-8 inline-flex">Explore events <ArrowDown size={17} /></a>
+      <section className="home-hero">
+        <div className="home-hero-copy">
+          <p className="eyebrow">THE GATHER EDIT <span className="eyebrow-separator">/</span> GOOD PLANS, MADE EASY</p>
+          <h1>Put something<br />good on the calendar.</h1>
+          <p>Live music, bright ideas, big-game energy. Find the event that turns an ordinary day into a story worth keeping.</p>
+          <a href="#events" className="button-primary mt-7 inline-flex">Explore the calendar <ArrowDown size={16} /></a>
         </div>
-        <div className="hero-stamp" aria-hidden="true"><span>GOOD TIMES</span><strong>✳</strong><span>START HERE</span></div>
+        <aside className="home-hero-note">
+          <span className="home-hero-index">G / 01</span>
+          <p>Go where<br />the good is.</p>
+          <span className="home-hero-caption">A considered collection of things to do, people to meet, and moments to remember.</span>
+        </aside>
       </section>
 
       <section id="events" className="scroll-mt-24 pt-16 sm:pt-20">

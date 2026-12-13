@@ -1,4 +1,4 @@
-import { CalendarDays, LogOut, Ticket, UserRound, WandSparkles } from 'lucide-react';
+import { CalendarDays, LogOut, Ticket, UserRound } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -6,10 +6,10 @@ export default function Layout() {
   const { user, logout } = useAuth();
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/90 backdrop-blur-xl">
-        <nav className="page-shell flex h-[76px] items-center justify-between" aria-label="Main navigation">
-          <Link to="/" className="flex items-center gap-2.5 text-xl font-black tracking-tight text-white">
-            <span className="brand-mark"><WandSparkles size={18} /></span> gather<span className="text-orange-400">.</span>
+      <header className="site-header sticky top-0 z-30">
+        <nav className="site-nav page-shell flex h-[76px] items-center justify-between" aria-label="Main navigation">
+          <Link to="/" className="brand-wordmark flex items-center gap-2.5 text-xl font-black tracking-tight text-white">
+            <span className="brand-mark" aria-hidden="true">g</span> gather<span className="text-orange-400">.</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-5">
             <NavLink to="/" className="nav-link hidden sm:inline-flex"><CalendarDays size={16} /> Explore</NavLink>
@@ -33,7 +33,7 @@ export default function Layout() {
         </nav>
       </header>
       <main className="page-shell pb-20 pt-9 sm:pt-12"><Outlet /></main>
-      <footer className="border-t border-white/10 py-8 text-center text-sm text-slate-500">
+      <footer className="site-footer border-t border-white/10 py-8 text-center text-sm text-slate-500">
         Made for nights worth remembering <span className="text-orange-400">✦</span>
       </footer>
     </div>

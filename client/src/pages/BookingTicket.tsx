@@ -47,7 +47,7 @@ export default function BookingTicketPage() {
     <article className={`ticket-card ${cancelled ? 'ticket-cancelled' : ''}`}>
       <div className="ticket-header">
         <div className="flex items-center gap-3">
-          <span className="brand-mark">✦</span>
+          <span className="brand-mark" aria-hidden="true">g</span>
           <div><p className="text-xl font-black tracking-tight text-white">gather<span className="text-orange-400">.</span></p><p className="mt-1 text-[10px] font-bold tracking-[.18em] text-slate-400">YOUR EVENT CONFIRMATION</p></div>
         </div>
         <span className={`ticket-status ${cancelled ? 'cancelled' : 'confirmed'}`}>{cancelled ? <XCircle size={15} /> : <CheckCircle2 size={15} />}{booking.status}</span>

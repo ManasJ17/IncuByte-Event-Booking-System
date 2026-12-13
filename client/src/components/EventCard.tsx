@@ -36,7 +36,7 @@ export default function EventCard({ event, onBooked }: { event: EventItem; onBoo
   return (
     <article className="event-card group">
       <div className="event-art">
-        {poster ? <img src={poster} alt={`${event.name} poster`} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /> :
+        {poster ? <img src={poster} alt={`${event.name} poster`} className="event-card-image" /> :
           <div className={`event-art-fallback art-${event.category.replace(/[^a-z]/g, '')}`}><span>{event.category}</span><strong>{event.name.split(' ').map((word) => word[0]).join('').slice(0, 2)}</strong></div>}
         <span className="category-chip">{event.category}</span>
         {event.availableSeats <= 0 && <span className="sold-chip">Sold out</span>}
