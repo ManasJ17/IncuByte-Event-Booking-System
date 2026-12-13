@@ -14,6 +14,15 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128)
 }).strict();
 
+export const organizerRegisterSchema = z.object({
+  name: nonEmpty(100).min(2),
+  organizationName: nonEmpty(150).min(2),
+  email: z.string().trim().email().max(254),
+  phone: z.string().trim().min(7).max(30).regex(/^[+0-9().\-\s]+$/),
+  password: z.string().min(8).max(128).regex(/[A-Za-z]/).regex(/[0-9]/),
+  description: z.string().trim().max(2000).optional()
+}).strict();
+
 const eventBaseSchema = z.object({
   eventCode: nonEmpty(40).regex(/^[A-Za-z0-9_-]+$/),
   name: nonEmpty(160).min(2),
@@ -38,6 +47,21 @@ function validateEvent(data: { category?: string; totalSeats?: number; available
 export const eventSchema = eventBaseSchema.superRefine(validateEvent);
 
 export const eventUpdateSchema = eventBaseSchema.partial().strict().superRefine(validateEvent);
+export const eventDiscoveryQuerySchema = z.object({
+  q: z.string().trim().max(160).optional(),
+  name: z.string().trim().max(160).optional(),
+  location: z.string().trim().max(200).optional(),
+  venue: z.string().trim().max(200).optional(),
+  category: z.string().trim().max(50).optional(),
+  from: z.string().trim().max(40).optional(),
+  to: z.string().trim().max(40).optional(),
+  minPrice: z.string().trim().max(30).optional(),
+  maxPrice: z.string().trim().max(30).optional(),
+  availableOnly: z.enum(['true', 'false']).optional(),
+  sort: z.enum(['upcoming', 'newest', 'price-asc', 'price-desc', 'seats']).default('upcoming'),
+  page: z.string().trim().max(10).optional(),
+  limit: z.string().trim().max(10).optional()
+}).passthrough();
 export const ticketsSchema = z.object({ tickets: z.number().int().min(1) }).strict();
 export const seatsSchema = z.object({ seats: z.number().int().min(1) }).strict();
 

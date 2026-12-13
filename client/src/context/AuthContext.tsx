@@ -7,6 +7,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
+  organizerLogin: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     login: (email, password) => establishSession(() => api.login({ email, password })),
     register: (name, email, password) => establishSession(() => api.register({ name, email, password })),
+    organizerLogin: (email, password) => establishSession(() => api.organizerLogin({ email, password })),
     logout
   }), [user, loading, logout]);
 

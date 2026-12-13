@@ -39,6 +39,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         {error && <p className="notice-error" role="alert">{error}</p>}
         <button disabled={loading} className="button-primary w-full justify-center !py-3.5">{loading ? 'Please wait…' : registering ? 'Create account' : 'Sign in'} <ArrowRight size={17} /></button>
         <p className="text-center text-sm text-slate-400">{registering ? 'Already have an account?' : 'New to Gather?'} <Link className="font-semibold text-orange-300 hover:text-orange-200" to={registering ? '/login' : '/register'}>{registering ? 'Sign in' : 'Create an account'}</Link></p>
+        <p className="text-center text-xs text-slate-500">Organizing events? <Link className="text-orange-300 hover:text-orange-200" to={registering ? '/organizer/register' : '/organizer/login'}>{registering ? 'Apply as an organizer' : 'Organizer sign in'}</Link></p>
       </form>
     </div>
   );

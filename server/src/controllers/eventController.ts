@@ -8,18 +8,30 @@ function getId(req: AuthRequest) {
   return Array.isArray(id) ? id[0] : id;
 }
 
-export async function list(_req: AuthRequest, res: Response) {
-  res.json({ success: true, data: { events: await eventService.listEvents() } });
+export async function list(req: AuthRequest, res: Response) {
+  if (Object.keys(req.query).length) {
+    res.json({ success: true, data: await eventService.searchEvents(req.query) });
+    return;
+  }
+  res.json({ success: true, data: { events: await eventService.listEvents(req.user) } });
 }
 
 export async function search(req: AuthRequest, res: Response) {
-  res.json({ success: true, data: { events: await eventService.searchEvents(req.query) } });
+  res.json({ success: true, data: await eventService.searchEvents(req.query) });
+}
+
+export async function categories(_req: AuthRequest, res: Response) {
+  res.json({ success: true, data: { categories: await eventService.listEventCategories() } });
+}
+
+export async function details(req: AuthRequest, res: Response) {
+  res.json({ success: true, data: { event: await eventService.getPublicEvent(getId(req)) } });
 }
 
 export async function create(req: AuthRequest, res: Response) {
   const posterUrl = req.file ? await storage.save(req.file) : undefined;
   try {
-    const event = await eventService.createEvent(req.body, req.user!.id, posterUrl);
+    const event = await eventService.createEvent(req.body, req.user!, posterUrl);
     res.status(201).json({ success: true, data: { event } });
   } catch (error) {
     if (posterUrl) await storage.remove(posterUrl);
@@ -30,7 +42,7 @@ export async function create(req: AuthRequest, res: Response) {
 export async function update(req: AuthRequest, res: Response) {
   const posterUrl = req.file ? await storage.save(req.file) : undefined;
   try {
-    const event = await eventService.updateEvent(getId(req), req.body, posterUrl);
+    const event = await eventService.updateEvent(getId(req), req.body, req.user!, posterUrl);
     if (posterUrl && event.posterUrl !== posterUrl) await storage.remove(event.posterUrl || '');
     res.json({ success: true, data: { event } });
   } catch (error) {
@@ -40,13 +52,13 @@ export async function update(req: AuthRequest, res: Response) {
 }
 
 export async function remove(req: AuthRequest, res: Response) {
-  const event = await eventService.deleteEvent(getId(req));
+  const event = await eventService.deleteEvent(getId(req), req.user!);
   if (event.posterUrl) await storage.remove(event.posterUrl);
   res.json({ success: true, data: { event } });
 }
 
 export async function addSeats(req: AuthRequest, res: Response) {
-  const event = await eventService.addSeats(getId(req), req.body?.seats);
+  const event = await eventService.addSeats(getId(req), req.body?.seats, req.user!);
   res.json({ success: true, data: { event } });
 }
 

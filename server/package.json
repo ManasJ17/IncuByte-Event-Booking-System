@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "jest --runInBand",
     "test:coverage": "jest --runInBand --coverage",
-    "seed:admin": "tsx src/scripts/seedAdmin.ts"
+    "seed:admin": "tsx src/scripts/seedAdmin.ts",
+    "seed:sample-events": "tsx src/scripts/seedSampleEvents.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

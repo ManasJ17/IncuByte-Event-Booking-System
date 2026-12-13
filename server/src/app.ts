@@ -5,6 +5,8 @@ import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/authRoutes';
 import eventRoutes from './routes/eventRoutes';
 import bookingRoutes from './routes/bookingRoutes';
+import organizerRoutes from './routes/organizerRoutes';
+import adminRoutes from './routes/adminRoutes';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { uploadDirectory } from './services/storageService';
 
@@ -26,5 +28,7 @@ app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHe
 app.get('/api/health', (_req, res) => res.json({ success: true, data: { status: 'ok' } }));
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/organizer', organizerRoutes);
+app.use('/api/admin', adminRoutes);
 app.use(notFound);
 app.use(errorHandler);

@@ -1,7 +1,7 @@
 import { Request } from 'express';
 import { Types } from 'mongoose';
 
-export type UserRole = 'user' | 'admin';
+export type UserRole = 'user' | 'admin' | 'organizer';
 export interface AuthUser {
   id: string;
   role: UserRole;
@@ -15,7 +15,7 @@ export interface SafeUser {
   _id: Types.ObjectId;
   name: string;
   email: string;
-  role: UserRole;
+  role: 'user' | 'admin';
   createdAt: Date;
   updatedAt: Date;
 }

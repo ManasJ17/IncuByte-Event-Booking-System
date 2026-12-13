@@ -75,7 +75,7 @@ export default function Admin() {
           <Field label="Event code" value={form.eventCode} onChange={(value) => setForm({ ...form, eventCode: value })} required />
           <Field label="Event name" value={form.name} onChange={(value) => setForm({ ...form, name: value })} required />
           <Field label="Venue" value={form.venue} onChange={(value) => setForm({ ...form, venue: value })} required />
-          <label className="field-label">Category<select className="input-field mt-2" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}><option>concert</option><option>conference</option><option>sports</option><option>theatre</option></select></label>
+          <label className="field-label">Category<select className="input-field mt-2" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}><option>technology</option><option>music</option><option>sports</option><option>business</option><option>education</option><option>entertainment</option><option>concert</option><option>conference</option><option>theatre</option></select></label>
           <Field label="Date & time" type="datetime-local" value={form.dateTime} onChange={(value) => setForm({ ...form, dateTime: value })} required />
           <Field label="Ticket price ($)" type="number" min="0" step="0.01" value={form.ticketPrice} onChange={(value) => setForm({ ...form, ticketPrice: value })} required />
           <Field label="Total seats" type="number" min="0" step="1" value={form.totalSeats} onChange={(value) => setForm({ ...form, totalSeats: value })} required />

@@ -1,4 +1,7 @@
-import type { ApiResponse, BookingItem, EventItem, User } from '../types';
+import type {
+  AdminDashboardData, ApiResponse, BookingItem, BookingTicket, EventCategoryCount, EventItem,
+  EventSearchResult, OrganizerDashboardData, OrganizerItem, User
+} from '../types';
 
 const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
 const tokenKey = 'gather_access_token';
@@ -38,8 +41,18 @@ export const api = {
     request<{ token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(input) }),
   login: (input: { email: string; password: string }) =>
     request<{ token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify(input) }),
+  organizerRegister: (input: { name: string; organizationName: string; email: string; phone: string; password: string; description?: string }) =>
+    request<{ organizer: OrganizerItem }>('/organizer/auth/register', { method: 'POST', body: JSON.stringify(input) }),
+  organizerLogin: (input: { email: string; password: string }) =>
+    request<{ token: string; user: User }>('/organizer/auth/login', { method: 'POST', body: JSON.stringify(input) }),
   events: (params = '') =>
     request<{ events: EventItem[] }>(`/events${params ? `/search?${params}` : ''}`).then((result) => result.events),
+  discoverEvents: (params = '') =>
+    request<EventSearchResult>(`/events/search${params ? `?${params}` : ''}`),
+  eventCategories: () =>
+    request<{ categories: EventCategoryCount[] }>('/events/categories').then((result) => result.categories),
+  eventDetails: (id: string) =>
+    request<{ event: EventItem }>(`/events/${encodeURIComponent(id)}`).then((result) => result.event),
   createEvent: (form: FormData) =>
     request<{ event: EventItem }>('/events', { method: 'POST', body: form }).then((result) => result.event),
   updateEvent: (id: string, form: FormData) =>
@@ -51,8 +64,25 @@ export const api = {
   book: (id: string, tickets: number) =>
     request<{ booking: BookingItem }>(`/events/${id}/book`, { method: 'POST', body: JSON.stringify({ tickets }) }),
   bookings: () => request<{ bookings: BookingItem[] }>('/bookings/me').then((result) => result.bookings),
+  bookingTicket: (id: string) => request<BookingTicket>(`/bookings/${encodeURIComponent(id)}/ticket`),
   cancelBooking: (id: string) =>
-    request<{ booking: BookingItem }>(`/bookings/${id}/cancel`, { method: 'POST' }).then((result) => result.booking)
+    request<{ booking: BookingItem }>(`/bookings/${id}/cancel`, { method: 'POST' }).then((result) => result.booking),
+  organizerDashboard: () => request<OrganizerDashboardData>('/organizer/dashboard'),
+  organizerEvents: () => request<{ events: EventItem[] }>('/organizer/events').then((result) => result.events),
+  organizerBookings: () => request<{ bookings: BookingItem[] }>('/organizer/bookings').then((result) => result.bookings),
+  createOrganizerEvent: (form: FormData) =>
+    request<{ event: EventItem }>('/organizer/events', { method: 'POST', body: form }).then((result) => result.event),
+  updateOrganizerEvent: (id: string, form: FormData) =>
+    request<{ event: EventItem }>(`/organizer/events/${id}`, { method: 'PUT', body: form }).then((result) => result.event),
+  deleteOrganizerEvent: (id: string) =>
+    request<{ event: EventItem }>(`/organizer/events/${id}`, { method: 'DELETE' }),
+  addOrganizerSeats: (id: string, seats: number) =>
+    request<{ event: EventItem }>(`/organizer/events/${id}/add-seats`, { method: 'POST', body: JSON.stringify({ seats }) }),
+  adminDashboard: () => request<AdminDashboardData>('/admin/dashboard'),
+  adminOrganizers: (pendingOnly = false) =>
+    request<{ organizers: OrganizerItem[] }>(`/admin/organizers${pendingOnly ? '/pending' : ''}`).then((result) => result.organizers),
+  updateOrganizerStatus: (id: string, action: 'approve' | 'reject' | 'suspend' | 'activate') =>
+    request<{ organizer: OrganizerItem }>(`/admin/organizers/${id}/${action}`, { method: 'PUT' }).then((result) => result.organizer)
 };
 
 export { tokenKey };

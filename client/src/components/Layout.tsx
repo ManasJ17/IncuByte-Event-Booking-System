@@ -13,8 +13,9 @@ export default function Layout() {
           </Link>
           <div className="flex items-center gap-2 sm:gap-5">
             <NavLink to="/" className="nav-link hidden sm:inline-flex"><CalendarDays size={16} /> Explore</NavLink>
-            {user && <NavLink to="/bookings" className="nav-link"><Ticket size={16} /><span className="hidden sm:inline">My tickets</span></NavLink>}
-            {user?.role === 'admin' && <NavLink to="/admin" className="nav-link"><span>Manage</span></NavLink>}
+            {user?.role === 'user' && <NavLink to="/bookings" className="nav-link"><Ticket size={16} /><span className="hidden sm:inline">My tickets</span></NavLink>}
+            {user?.role === 'organizer' && <NavLink to="/organizer" className="nav-link"><span>Organizer dashboard</span></NavLink>}
+            {user?.role === 'admin' && <NavLink to="/admin" className="nav-link"><span>Admin dashboard</span></NavLink>}
             {user ? (
               <div className="flex items-center gap-3">
                 <span className="hidden text-sm font-medium text-slate-300 md:inline">{user.name}</span>
@@ -22,6 +23,7 @@ export default function Layout() {
               </div>
             ) : (
               <div className="flex items-center gap-2">
+                <Link to="/organizer/login" className="nav-link hidden sm:inline-flex">Organizers</Link>
                 <Link to="/login" className="nav-link"><UserRound size={16} /><span className="hidden sm:inline">Sign in</span></Link>
                 <Link to="/register" className="button-primary !px-4 !py-2.5">Join free</Link>
               </div>

@@ -1,6 +1,6 @@
 import { model, Schema, Types } from 'mongoose';
 
-export const EVENT_CATEGORIES = ['concert', 'conference', 'sports', 'theatre'] as const;
+export const EVENT_CATEGORIES = ['technology', 'music', 'sports', 'business', 'education', 'entertainment', 'concert', 'conference', 'theatre'] as const;
 
 export interface EventFields {
   eventCode: string;
@@ -13,7 +13,8 @@ export interface EventFields {
   totalSeats: number;
   availableSeats: number;
   posterUrl?: string;
-  createdBy: Types.ObjectId;
+  createdBy?: Types.ObjectId;
+  organizerId?: Types.ObjectId;
 }
 
 const eventSchema = new Schema<EventFields>({
@@ -27,12 +28,19 @@ const eventSchema = new Schema<EventFields>({
   totalSeats: { type: Number, required: true, min: 0, validate: Number.isInteger },
   availableSeats: { type: Number, required: true, min: 0, validate: Number.isInteger },
   posterUrl: { type: String },
-  createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
+  createdBy: { type: Schema.Types.ObjectId, ref: 'User' },
+  organizerId: { type: Schema.Types.ObjectId, ref: 'Organizer', index: true }
 }, { timestamps: true });
 
 eventSchema.index({ dateTime: 1 });
 eventSchema.index({ name: 'text', venue: 'text' });
+eventSchema.index({ category: 1, dateTime: 1 });
+eventSchema.index({ ticketPrice: 1, dateTime: 1 });
+eventSchema.index({ availableSeats: -1, dateTime: 1 });
 eventSchema.pre('validate', function validateSeatRange() {
+  if (!this.createdBy && !this.organizerId) {
+    this.invalidate('createdBy', 'An event must be associated with an administrator or organizer.');
+  }
   if (this.availableSeats > this.totalSeats) {
     this.invalidate('availableSeats', 'Available seats cannot exceed total seats.');
   }
