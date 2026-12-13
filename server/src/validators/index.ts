@@ -14,6 +14,18 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128)
 }).strict();
 
+export const profileUpdateSchema = z.object({
+  name: nonEmpty(100).min(2).optional(),
+  phone: z.string().trim().max(30).regex(/^[+0-9().\-\s]*$/).optional()
+}).strict().refine((value) => value.name !== undefined || value.phone !== undefined, {
+  message: 'Provide a name or phone number to update.'
+});
+
+export const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(8).max(128).regex(/[A-Za-z]/).regex(/[0-9]/)
+}).strict();
+
 export const organizerRegisterSchema = z.object({
   name: nonEmpty(100).min(2),
   organizationName: nonEmpty(150).min(2),

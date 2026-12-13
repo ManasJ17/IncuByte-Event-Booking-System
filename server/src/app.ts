@@ -7,6 +7,7 @@ import eventRoutes from './routes/eventRoutes';
 import bookingRoutes from './routes/bookingRoutes';
 import organizerRoutes from './routes/organizerRoutes';
 import adminRoutes from './routes/adminRoutes';
+import profileRoutes from './routes/profileRoutes';
 import { errorHandler, notFound } from './middleware/errorHandler';
 import { uploadDirectory } from './services/storageService';
 
@@ -30,5 +31,6 @@ app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/organizer', organizerRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/profile', profileRoutes);
 app.use(notFound);
 app.use(errorHandler);

@@ -1,6 +1,6 @@
 import type {
   AdminDashboardData, ApiResponse, BookingItem, BookingTicket, EventCategoryCount, EventItem,
-  EventSearchResult, OrganizerDashboardData, OrganizerItem, User
+  CustomerProfile, EventSearchResult, OrganizerDashboardData, OrganizerItem, User
 } from '../types';
 
 const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
@@ -45,6 +45,11 @@ export const api = {
     request<{ organizer: OrganizerItem }>('/organizer/auth/register', { method: 'POST', body: JSON.stringify(input) }),
   organizerLogin: (input: { email: string; password: string }) =>
     request<{ token: string; user: User }>('/organizer/auth/login', { method: 'POST', body: JSON.stringify(input) }),
+  profile: () => request<{ profile: CustomerProfile }>('/profile').then((result) => result.profile),
+  updateProfile: (input: { name: string; phone: string }) =>
+    request<{ profile: CustomerProfile }>('/profile', { method: 'PUT', body: JSON.stringify(input) }).then((result) => result.profile),
+  changePassword: (input: { currentPassword: string; newPassword: string }) =>
+    request<{ changed: boolean }>('/profile/password', { method: 'PUT', body: JSON.stringify(input) }),
   events: (params = '') =>
     request<{ events: EventItem[] }>(`/events${params ? `/search?${params}` : ''}`).then((result) => result.events),
   discoverEvents: (params = '') =>

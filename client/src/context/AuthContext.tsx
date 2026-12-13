@@ -8,6 +8,7 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   organizerLogin: (email: string, password: string) => Promise<void>;
+  syncProfile: (profile: Pick<User, 'name' | 'phone'>) => void;
   logout: () => void;
 }
 
@@ -26,6 +27,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('gather_user');
     setUser(null);
   }, []);
+
+  const syncProfile = useCallback((profile: Pick<User, 'name' | 'phone'>) => {
+    if (!user) return;
+    const updated = { ...user, ...profile };
+    localStorage.setItem('gather_user', JSON.stringify(updated));
+    setUser(updated);
+  }, [user]);
 
   useEffect(() => {
     window.addEventListener('gather:session-expired', logout);
@@ -50,8 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     login: (email, password) => establishSession(() => api.login({ email, password })),
     register: (name, email, password) => establishSession(() => api.register({ name, email, password })),
     organizerLogin: (email, password) => establishSession(() => api.organizerLogin({ email, password })),
+    syncProfile,
     logout
-  }), [user, loading, logout]);
+  }), [user, loading, logout, syncProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

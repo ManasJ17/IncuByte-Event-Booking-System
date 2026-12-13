@@ -14,6 +14,7 @@ export default function Layout() {
           <div className="flex items-center gap-2 sm:gap-5">
             <NavLink to="/" className="nav-link hidden sm:inline-flex"><CalendarDays size={16} /> Explore</NavLink>
             {user?.role === 'user' && <NavLink to="/bookings" className="nav-link"><Ticket size={16} /><span className="hidden sm:inline">My tickets</span></NavLink>}
+            {user?.role === 'user' && <NavLink to="/profile" className="nav-link"><UserRound size={16} /><span className="hidden sm:inline">Profile</span></NavLink>}
             {user?.role === 'organizer' && <NavLink to="/organizer" className="nav-link"><span>Organizer dashboard</span></NavLink>}
             {user?.role === 'admin' && <NavLink to="/admin" className="nav-link"><span>Admin dashboard</span></NavLink>}
             {user ? (

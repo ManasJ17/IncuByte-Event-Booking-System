@@ -11,6 +11,7 @@ import OrganizerDashboard from './pages/OrganizerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import BookingTicketPage from './pages/BookingTicket';
 import EventDetails from './pages/EventDetails';
+import Profile from './pages/Profile';
 
 export default function App() {
   return <AuthProvider><Routes>
@@ -24,6 +25,7 @@ export default function App() {
       <Route element={<ProtectedRoute role="user" />}>
         <Route path="bookings" element={<Bookings />} />
         <Route path="bookings/:id/ticket" element={<BookingTicketPage />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
       <Route element={<ProtectedRoute role="admin" />}>
         <Route path="admin" element={<AdminDashboard />} />

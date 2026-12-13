@@ -15,6 +15,7 @@ export interface SafeUser {
   _id: Types.ObjectId;
   name: string;
   email: string;
+  phone?: string;
   role: 'user' | 'admin';
   createdAt: Date;
   updatedAt: Date;

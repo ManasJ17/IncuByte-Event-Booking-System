@@ -6,7 +6,13 @@ export interface User {
   role: Role;
   organizationName?: string;
   phone?: string;
+  createdAt?: string;
   status?: 'pending' | 'approved' | 'rejected' | 'suspended';
+}
+
+export interface CustomerProfile extends User {
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface OrganizerItem {
