@@ -1,0 +1,58 @@
+import type { ApiResponse, BookingItem, EventItem, User } from '../types';
+
+const apiBase = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const tokenKey = 'gather_access_token';
+
+export class ApiError extends Error {
+  constructor(message: string, public readonly status = 0) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  const token = localStorage.getItem(tokenKey);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (!(options.body instanceof FormData) && options.body !== undefined) headers.set('Content-Type', 'application/json');
+  let response: Response;
+  try {
+    response = await fetch(`${apiBase}${path}`, { ...options, headers });
+  } catch {
+    throw new ApiError('Unable to connect to the server. Please try again.');
+  }
+  const body = await response.json().catch(() => null) as ApiResponse<T> | null;
+  if (response.status === 401) {
+    localStorage.removeItem(tokenKey);
+    localStorage.removeItem('gather_user');
+    window.dispatchEvent(new CustomEvent('gather:session-expired'));
+  }
+  if (!response.ok || !body?.success) {
+    throw new ApiError(body?.error?.message || 'The request could not be completed.', response.status);
+  }
+  return body.data;
+}
+
+export const api = {
+  register: (input: { name: string; email: string; password: string }) =>
+    request<{ token: string; user: User }>('/auth/register', { method: 'POST', body: JSON.stringify(input) }),
+  login: (input: { email: string; password: string }) =>
+    request<{ token: string; user: User }>('/auth/login', { method: 'POST', body: JSON.stringify(input) }),
+  events: (params = '') =>
+    request<{ events: EventItem[] }>(`/events${params ? `/search?${params}` : ''}`).then((result) => result.events),
+  createEvent: (form: FormData) =>
+    request<{ event: EventItem }>('/events', { method: 'POST', body: form }).then((result) => result.event),
+  updateEvent: (id: string, form: FormData) =>
+    request<{ event: EventItem }>(`/events/${id}`, { method: 'PUT', body: form }).then((result) => result.event),
+  deleteEvent: (id: string) =>
+    request<{ event: EventItem }>(`/events/${id}`, { method: 'DELETE' }),
+  addSeats: (id: string, seats: number) =>
+    request<{ event: EventItem }>(`/events/${id}/add-seats`, { method: 'POST', body: JSON.stringify({ seats }) }),
+  book: (id: string, tickets: number) =>
+    request<{ booking: BookingItem }>(`/events/${id}/book`, { method: 'POST', body: JSON.stringify({ tickets }) }),
+  bookings: () => request<{ bookings: BookingItem[] }>('/bookings/me').then((result) => result.bookings),
+  cancelBooking: (id: string) =>
+    request<{ booking: BookingItem }>(`/bookings/${id}/cancel`, { method: 'POST' }).then((result) => result.booking)
+};
+
+export { tokenKey };
