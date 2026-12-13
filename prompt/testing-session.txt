@@ -1,0 +1,27 @@
+Phase 5: Manual End-to-End Testing & Bug Fixes
+
+Inspect the completed application and help me manually verify all existing features.
+
+Verify these workflows:
+
+Super Admin login, dashboard and organizer approval/rejection.
+
+Organizer registration, approval, login, event management and analytics.
+
+Customer registration, login and profile management.
+
+Event discovery, search, filters, sorting and event details.
+
+Ticket booking, booking confirmation and PDF download.
+
+My Bookings, cancellation and seat restoration.
+
+Role-based authorization and ownership restrictions.
+
+Four sample organizers and twenty sample events.
+
+Identify issues and fix only the actual problems found. Do not remove or rewrite working functionality.
+
+I will perform manual testing. Do not write or run automated tests. Run only essential compile/type checks and ensure frontend and backend start successfully.
+
+Do not introduce unrelated features or unnecessary refactoring. Prioritize application stability and assessment readiness.

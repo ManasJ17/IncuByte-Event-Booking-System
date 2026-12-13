@@ -1,0 +1,31 @@
+Phase 4: User Profile & Sample Data
+
+Implement user profile and account management.
+
+Create a profile page displaying name, email, phone and account details.
+
+Allow users to update their name and phone number.
+
+Add secure password change with current-password verification.
+
+Display booking statistics, booking history and upcoming events.
+
+Maintain JWT authentication, role-based access and profile ownership restrictions.
+
+Also populate development sample data:
+
+Create exactly 4 sample organizer accounts with realistic details.
+
+Create exactly 5 sample events per organizer, giving 20 events total.
+
+Use varied categories, locations, dates, venues, prices and seat availability.
+
+Ensure all sample organizers are approved and their events are publicly visible and bookable.
+
+Follow existing database relationships and ownership rules.
+
+Make seeding idempotent and never overwrite existing user-created data.
+
+Keep sample data development-only and provide a seed command and sample login credentials.
+
+Preserve all existing customer, organizer and Super Admin features.

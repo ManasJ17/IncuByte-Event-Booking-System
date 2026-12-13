@@ -1,0 +1,19 @@
+Phase 3: Advanced Event Discovery & Search
+
+Implement advanced event discovery and search.
+
+Search events by name, description, category, location and organizer.
+
+Add combined filters for category, location, date range, price range and seat availability.
+
+Add sorting by upcoming events, newest, price and available seats.
+
+Display category-based event sections and navigation.
+
+Create a dedicated event details page with event information, organizer details, availability and booking options.
+
+Implement efficient MongoDB filtering, sorting, validation and pagination.
+
+Show only publicly available events according to existing approval rules.
+
+Preserve all existing functionality. Focus on a polished, responsive UI and working features.

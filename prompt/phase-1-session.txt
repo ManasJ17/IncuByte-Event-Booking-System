@@ -1,0 +1,21 @@
+Phase 1: Multi-Organizer System & Admin Dashboard
+
+Inspect the existing Event Ticket Booking System and implement a multi-organizer architecture without breaking existing functionality.
+
+Support three roles: Super Admin, Organizer and Customer.
+
+Maintain separate customer and organizer collections.
+
+Implement organizer registration and login with pending, approved, rejected and suspended statuses.
+
+Allow Super Admin to approve, reject, suspend and reactivate organizers.
+
+Associate events with their respective organizers.
+
+Ensure organizers can manage only their own events and view only their own bookings.
+
+Implement separate Super Admin and Organizer dashboards with real MongoDB analytics for events, bookings, tickets sold and revenue.
+
+Enforce backend authorization and event ownership.
+
+Preserve the existing customer booking flow. Focus on a working implementation and polished UI.

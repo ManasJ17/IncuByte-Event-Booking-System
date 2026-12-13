@@ -1,0 +1,19 @@
+Phase 2: Digital Booking Confirmation & E-Tickets
+
+Implement digital booking confirmation in the existing application.
+
+Generate a unique booking ID for every successful booking and store it in MongoDB.
+
+Create a responsive digital ticket page displaying event, customer, booking, ticket quantity and payment details.
+
+Add downloadable and printable PDF tickets.
+
+Integrate ticket viewing and downloading into My Bookings.
+
+Clearly identify cancelled bookings and prevent cancelled tickets from appearing valid.
+
+Ensure only the booking owner can access their ticket.
+
+Preserve existing booking, cancellation and seat-restoration logic.
+
+Reuse the existing architecture and avoid breaking existing features.
