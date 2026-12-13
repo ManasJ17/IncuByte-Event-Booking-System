@@ -341,6 +341,7 @@ Configure environment variables in the corresponding Render service settings. Se
 ## Project Status
 
 - Status: In development
+- Deployment Link: https://event-booking-client.onrender.com/
 - Last updated: 2026-12-13
 
 ## Support
