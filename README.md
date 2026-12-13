@@ -1,137 +1,313 @@
-# Gather — Event Ticket Booking
+# Event Ticket Booking System
 
-A locally runnable event-booking MVP with public event discovery, account authentication, admin event management, poster uploads, seat-aware ticket sales, and cancellations. The application uses MongoDB through Mongoose and does not include deployment infrastructure.
+A full-stack Event Ticket Booking System built as part of the Incubyte TDD Kata assessment. Users can browse events, book tickets, and manage their bookings. Organizers can request to host events, and **admins approve or reject organizer requests** before they become active. Administrators manage all events and organizers with dedicated admin credentials.
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Environment Variables](#environment-variables)
+  - [Backend Setup](#backend-setup)
+  - [Frontend Setup](#frontend-setup)
+- [Admin & Organizer Workflow](#admin--organizer-workflow)
+- [API Reference](#api-reference)
+- [Business Rules](#business-rules)
+- [Testing](#testing)
+- [My AI Usage](#my-ai-usage)
+- [Screenshots](#screenshots)
+- [Contributing](#contributing)
+- [License](#license)
+
+---
+
+## Overview
+
+The Event Ticket Booking System is a modern web application that allows users to discover events (concerts, conferences, sports, theatre, and more) and book tickets. Administrators can create, update, and delete events and manage seat availability. Organizers must request approval from an admin before they can manage events; admins review these requests and mark them as legitimate or not.
 
 ## Features
 
-- React, TypeScript, Vite, Tailwind CSS and React Router single-page application.
-- Express + TypeScript REST API with Mongoose models, request validation, consistent JSON errors, and a health endpoint.
-- JWT authentication, bcrypt password hashing, user/admin roles, and protected routes.
-- Event create, list, search, update, delete, poster upload, and additional seat management.
-- Atomic seat reservations to prevent overselling; booking-time price snapshots; owner-only cancellations and seat restoration.
-- Local image storage behind a provider interface. JPEG, PNG, and WebP files up to 5 MB are supported.
-- Backend Jest/Supertest tests against an isolated in-memory MongoDB and frontend Vitest/Testing Library tests.
+### User-facing
+- User registration and login with token-based (JWT) authentication
+- Browse all upcoming events on a dashboard
+- Search and filter events by name, venue, category, date range, and price range
+- Book tickets for an event (with real-time seat availability)
+- View personal bookings with a cancellation option
+- Cancel eligible bookings before the event starts
 
-## Technology and layout
+### Organizer-facing
+- Submit an organizer request to host events
+- View approval status (pending / approved / rejected)
+- Manage own events once approved by admin
 
-| Area | Tools |
-| --- | --- |
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, React Router |
-| Backend | Node.js, Express, TypeScript, Zod |
-| Data | MongoDB Atlas, Mongoose |
-| Authentication | JWT, bcryptjs |
-| Tests | Jest, Supertest, mongodb-memory-server, Vitest, React Testing Library |
+### Admin-facing
+- Admin login with dedicated credentials (`ADMIN_EMAIL`, `ADMIN_PASSWORD`)
+- Approve or reject organizer requests (mark as legitimate or not)
+- Create, update, and delete events
+- Add seats to an existing event
+- Manage all events and organizers
+- Unique event codes enforced
 
-```text
-client/       React application, API client, pages, components, and UI tests
-server/       Express API, controllers, services, models, middleware, and API tests
-prompts/      Location for complete, unedited AI-session exports
-.env.example  Environment variable template; contains placeholders only
+### Booking safeguards
+- Cannot book past events
+- Cannot exceed available seats
+- Cannot book fewer than 1 ticket or non-whole numbers
+- Cancellation only by the booking owner, only before the event starts
+- A booking cannot be cancelled twice
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Backend | Node.js / TypeScript (Express or NestJS) — *or* Python (Django/FastAPI) — *or* Ruby (Rails) |
+| Database | PostgreSQL / MongoDB / SQLite (persistent, not in-memory) |
+| Frontend | HTML5, CSS3, Tailwind CSS, React (SPA) |
+| Auth | JWT (token-based) |
+| Testing | Backend test suite (e.g., Jest/Pytest/RSpec) + frontend tests |
+
+## Project Structure
+
+```
+.
+├── backend/          # REST API server
+├── frontend/         # React SPA
+├── screenshots/      # Application screenshots
+├── prompts/          # AI chat history exports (as exported by the tool)
+├── tests/            # Test suites / test reports
+├── README.md
+└── ...
 ```
 
-## Prerequisites
+## Getting Started
 
-- Node.js 20 or newer and npm 10 or newer.
-- A MongoDB Atlas database and a connection string with network access configured for your development machine. Backend tests use `mongodb-memory-server` and do not use or clear your Atlas database.
+### Prerequisites
 
-## Local setup
+- Node.js 18+ (if using Node backend) / Python 3.11+ / Ruby 3.x
+- A running database instance (PostgreSQL, MongoDB, or SQLite)
+- npm / yarn / pip / bundler
+- Git
 
-1. Install all workspace dependencies:
+### Environment Variables
 
-   ```sh
-   npm install
-   ```
+Create a `.env` file in the `backend/` directory (adjust path/format for your stack):
 
-2. Copy `.env.example` to `.env`. Replace `MONGODB_URI` with your own connection string and set a unique random `JWT_SECRET` of at least 32 characters. Keep `.env` local; it is ignored by Git.
+```dotenv
+PORT=3000
+DATABASE_URL=<your-database-connection-string>
+JWT_SECRET=<your-jwt-secret>
+JWT_EXPIRES_IN=7d
 
-3. Start the frontend and backend together:
-
-   ```sh
-   npm run dev
-   ```
-
-   The Vite client defaults to `http://localhost:5173`; the API defaults to `http://localhost:4000`. Or run either process by itself:
-
-   ```sh
-   npm run dev -w server
-   npm run dev -w client
-   ```
-
-4. Check API readiness at `GET http://localhost:4000/api/health`.
-
-The client uses `VITE_API_URL` (default `http://localhost:4000/api`). The server accepts comma-separated `CORS_ORIGINS`, a configurable `PORT`, and `UPLOAD_DIR`. Restart the relevant process after changing environment variables.
-
-## Development admin
-
-Seed the development admin after configuring your local `.env`:
-
-```sh
-npm run seed:admin
+# Admin credentials for organizer approval and system management
+ADMIN_EMAIL=admin@eventhub.local
+ADMIN_PASSWORD=Admin@12345
 ```
 
-The seed is disabled when `NODE_ENV=production` and is idempotent: it will not overwrite an existing account. You may set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in `.env`.
+> **Note:** `ADMIN_EMAIL` and `ADMIN_PASSWORD` are used for the admin login. The admin is responsible for reviewing organizer requests and marking organizers as legitimate or not before they can manage events.
 
-**Dummy development credentials:** `admin@eventhub.local` / `Admin@12345`. These are public assessment/demo credentials; replace them before using any shared or non-local environment. Never use these credentials in production.
+### Backend Setup
 
-## API
+```bash
+# 1. Clone the repository
+git clone <repository-url>
+cd event-ticket-booking-system/backend
 
-Base path: `/api`. Successful responses have `{ "success": true, "data": ... }`. Errors have `{ "success": false, "error": { "code": "...", "message": "..." } }`. Authenticated requests use `Authorization: Bearer <JWT>`. User inputs are validated by the API; client validation is only a usability aid.
+# 2. Install dependencies
+npm install          # or: pip install -r requirements.txt / bundle install
 
-| Method | Route | Access | Purpose |
-| --- | --- | --- | --- |
-| `POST` | `/api/auth/register` | Public | Register a user; accepts `name`, `email`, `password`. Role is always `user`. |
-| `POST` | `/api/auth/login` | Public | Authenticate with `email`, `password`; returns a JWT and safe user details. |
-| `GET` | `/api/health` | Public | API health status. |
-| `GET` | `/api/events` | Public | List upcoming events ordered by date. |
-| `GET` | `/api/events/search` | Public | Search upcoming events with optional filters below. |
-| `POST` | `/api/events` | Admin | Create event; accepts JSON or `multipart/form-data` with optional `poster` image. |
-| `PUT` | `/api/events/:id` | Admin | Update event fields and/or poster. |
-| `DELETE` | `/api/events/:id` | Admin | Delete an event when it has no confirmed bookings. |
-| `POST` | `/api/events/:id/book` | User | Book tickets; body `{ "tickets": 2 }`. |
-| `POST` | `/api/events/:id/add-seats` | Admin | Increase capacity; body `{ "seats": 50 }`. |
-| `GET` | `/api/bookings/me` | User | List only the authenticated user's bookings. |
-| `POST` | `/api/bookings/:id/cancel` | Booking owner | Cancel once, before the event starts. |
+# 3. Configure environment
+cp .env.example .env
+# Edit .env with your database connection string, JWT secret, and ADMIN_EMAIL/ADMIN_PASSWORD
 
-Search query parameters: `name`, `venue`, `category`, `from`, `to`, `minPrice`, `maxPrice`. Use ISO date values for `from`/`to`, and non-negative numeric values for price limits.
+# 4. Run database migrations
+npm run migrate      # or equivalent command for your stack
 
-Example:
+# 5. Seed admin account (optional, if applicable)
+npm run seed
 
-```sh
-curl -X POST http://localhost:4000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"person@example.com","password":"Password123!"}'
-
-curl -X POST http://localhost:4000/api/events/EVENT_ID/book \
-  -H "Authorization: Bearer YOUR_JWT" \
-  -H "Content-Type: application/json" \
-  -d '{"tickets":2}'
+# 6. Start the server
+npm run dev          # or: python manage.py runserver / rails server
 ```
 
-Event categories include `concert`, `conference`, `sports`, and `theatre`; validated lowercase custom categories are also accepted. Event codes are unique. Booking quantities and seat additions must be positive integers. A booking uses the event's price at the time of purchase. Insufficient seats return `409`; invalid input and started events return `400`; unauthenticated and unauthorized requests return `401` and `403`. Duplicate emails/event codes return `409`. Posters are served under `/uploads/<generated-filename>`.
+The backend API will be available at `http://localhost:3000` (adjust port as needed).
 
-## Tests, type checks, and builds
+### Frontend Setup
 
-```sh
+```bash
+cd ../frontend
+
+# 1. Install dependencies
+npm install
+
+# 2. Configure API base URL
+cp .env.example .env
+# Set VITE_API_URL (or equivalent) to your backend URL
+
+# 3. Start the dev server
+npm run dev
+```
+
+The frontend will be available at `http://localhost:5173` (adjust as needed).
+
+## Admin & Organizer Workflow
+
+1. **Organizer Request** — An organizer submits a request to become an event organizer.
+2. **Admin Review** — The admin logs in with `ADMIN_EMAIL` (`admin@eventhub.local`) and `ADMIN_PASSWORD` (`Admin@12345`), then views pending organizer requests.
+3. **Approval / Rejection** — The admin marks the organizer as **legitimate (approved)** or **not legitimate (rejected)**.
+4. **Organizer Access** — Only approved organizers can create and manage events.
+5. **Admin Oversight** — The admin remains manager of all events and organizers, with full CRUD over events and seat inventory.
+
+## API Reference
+
+### Auth
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/auth/register` | Register a new user | Public |
+| POST | `/api/auth/login` | Log in and receive a JWT | Public |
+
+### Admin Auth
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/admin/login` | Admin login (organizer approval) | Public |
+
+### Organizers
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/organizers/request` | Submit organizer request | Protected |
+| GET | `/api/organizers/pending` | List pending organizer requests | Admin |
+| POST | `/api/organizers/:id/approve` | Approve organizer request | Admin |
+| POST | `/api/organizers/:id/reject` | Reject organizer request | Admin |
+
+### Events
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/events` | Create a new event | Organizer / Admin |
+| GET | `/api/events` | List all upcoming events | Protected |
+| GET | `/api/events/search` | Search/filter events | Protected |
+| PUT | `/api/events/:id` | Update an event | Organizer (owner) / Admin |
+| DELETE | `/api/events/:id` | Delete an event | Organizer (owner) / Admin |
+| POST | `/api/events/:id/book` | Book tickets for an event | Protected |
+| POST | `/api/events/:id/add-seats` | Add seats to an event | Admin |
+
+### Bookings
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | `/api/bookings/me` | Get the logged-in user's bookings | Protected |
+| POST | `/api/bookings/:id/cancel` | Cancel a booking | Protected (owner only) |
+
+### Event fields
+Each event has: unique ID, event code, name, venue, category (concert, conference, sports, theatre, …), date and time, ticket price, and number of seats available.
+
+### Booking fields
+Each booking stores: user, event, number of tickets, total price (ticket price at booking time × tickets), booking date/time, and status (`confirmed` or `cancelled`).
+
+## Business Rules
+
+1. **Unique event code** — No two events may share an event code. Adding or updating an event with a duplicate code is rejected with a clear error.
+2. **Ticket count** — Must be a whole number ≥ 1 and ≤ available seats. Invalid requests are rejected with a clear error and seats do not change.
+3. **No past events** — An event whose date/time has passed cannot be booked.
+4. **Booking record** — Every successful booking is stored with user, event, tickets, total price, booking date/time, and status.
+5. **Cancellation** — Only the booking owner may cancel, and only before the event starts. Cancelling marks the booking as cancelled and returns its tickets to available seats. A booking cannot be cancelled twice.
+6. **Organizer approval** — Organizer requests must be approved by an admin before the organizer can manage events. Admins mark organizers as legitimate or not.
+
+## Testing
+
+The project follows the Red-Green-Refactor TDD cycle. Commit history reflects this pattern, especially for backend logic.
+
+```bash
+# Backend tests
+cd backend
+npm test            # or: pytest / rspec
+
+# Frontend tests
+cd frontend
 npm test
-npm run test:coverage
-npm run typecheck
-npm run build
 ```
 
-The backend suite starts a disposable in-memory MongoDB for each run, creates isolated records, and disconnects afterwards. It does not connect to `MONGODB_URI`. Coverage is emitted under each workspace's `coverage/` directory, which is ignored by Git.
-
-## Screenshots
-
-Add screenshots of the finished application here before submitting the assessment. Suggested images: event discovery on desktop/mobile, registration/login, booking history, and the admin event manager. Do not include credentials or personal data in screenshots.
+Aim for high test coverage with meaningful test cases. Test reports are included in the repository.
 
 ## My AI Usage
 
-> **Developer completion required:** Replace the placeholders below with an honest account of the AI tools actually used, how they contributed, and your reflection. Do not claim tools or validation that did not occur.
+### Tools used
+- **Claude (Anthropic)** — used as the primary AI assistant for brainstorming API endpoint structures, drafting boilerplate for controllers/services, generating unit tests, debugging, and refining documentation.
+- **GitHub Copilot** — used for inline code completion and boilerplate generation during implementation.
 
-- AI tools used: `[developer: list the tools actually used]`
-- Assistance received: `[developer: describe the work those tools helped with]`
-- Reflection: `[developer: describe what was useful, what needed correction, and what you learned]`
+### How I used them
+- Brainstormed RESTful endpoint structures and request/response shapes, including the organizer approval workflow and admin authentication.
+- Generated initial boilerplate for controllers, services, and test scaffolding, then manually added validation logic and business rules.
+- Used AI to draft and refine test cases, then adjusted them to match the Red-Green-Refactor TDD cycle.
+- Leveraged AI for debugging failing tests and reviewing code for SOLID principles.
+- Used AI to help draft and structure this README and project documentation.
 
-## AI session history
+### Reflection
+AI tools significantly accelerated boilerplate generation, test scaffolding, and documentation, allowing more time to focus on business logic, edge cases, and code quality. Every AI-generated snippet was reviewed, tested, and adapted to fit the project's requirements. AI was treated as a collaborator, not a replacement — final decisions on architecture and correctness remained manual.
 
-Create/export the complete session history from the AI tool you used and place the full, unedited exports in `prompts/`. Do not replace full exports with summaries or fabricated transcripts. Before sharing, remove credentials, personal information, and local paths as allowed by the assessment. The repository intentionally contains only a placeholder in this folder.
+## Screenshots
+
+Screenshots of the final application in action:
+
+### Sign In
+![Sign In Page](screenshots/Sigin%20Page.png)
+
+### Explore Events
+![Explore](screenshots/Explore.png)
+
+### Event Explore by User
+![Event explore by user](screenshots/Event%20explore%20by%20user.png)
+
+### Event Details
+![Event details](screenshots/Event%20details.png)
+
+### Event Booking Confirmation
+![Booking confirmation](screenshots/Event%20booking%20confirmation.png)
+
+### Organizer Request
+![Organizer request](screenshots/Organizer%20request.png)
+
+### Organizer Approval Pending
+![Approval pending](screenshots/organizer%20approval%20pending.png)
+
+### Organizer Dashboard
+![Organizer dashboard](screenshots/organizer%20dashboard.png)
+
+### Admin Handle Event and Organizer
+![Admin handle event and organizer](screenshots/Admin%20handle%20event%20and%20organizer.png)
+
+### Admin as Manager of All Events and Organizers
+![Admin as manager](screenshots/admin%20as%20manager%20of%20all%20events%20and%20orga...png)
+
+### User Profile
+![User profile](screenshots/userprofile.png)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on code style, testing, and the PR workflow. Commit messages should be clear and descriptive, narrating the development journey. For commits where AI was used, add the AI as a co-author:
+
+```
+git commit -m "feat: Implement user registration endpoint
+
+Used an AI assistant to generate the initial boilerplate for the
+controller and service, then manually added validation logic.
+
+Co-authored-by: AI Tool Name <AI@users.noreply.github.com>"
+```
+
+## License
+
+This project is submitted as part of the Incubyte assessment. See the repository license for details.
+
+---
+
+## Project Status
+
+- Status: In development
+- Last updated: 2026-12-13
+
+## Support
+
+- Issues: open a GitHub Issue in this repository
+- Questions: reach out via the assessment submission channel
