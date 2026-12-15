@@ -343,6 +343,7 @@ Configure environment variables in the corresponding Render service settings. Se
 - Status: In development
 - Deployment Link: https://event-booking-client.onrender.com/
 - Last updated: 2026-12-13
+- ADMIN_EMAIL=admin@eventhub.local and ADMIN_PASSWORD=Admin@12345
 
 ## Support
 
